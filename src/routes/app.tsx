@@ -71,7 +71,7 @@ function AppShell() {
           {NAV.map((n) => {
             const active = n.exact ? location.pathname === n.to : location.pathname.startsWith(n.to);
             return (
-              <Link key={n.to} to={n.to} className={`flex flex-col items-center gap-1 py-3 text-xs ${active ? "text-primary" : "text-muted-foreground"}`}>
+              <Link key={n.to} to={n.to as string} className={`flex flex-col items-center gap-1 py-3 text-xs ${active ? "text-primary" : "text-muted-foreground"}`}>
                 <n.icon className="h-5 w-5" />
                 {n.label}
               </Link>
