@@ -8,12 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Footprints } from "lucide-react";
+import { Activity } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Stride" }] }),
+  head: () => ({ meta: [{ title: "Client sign in — Vitals" }] }),
   component: AuthPage,
 });
+
+async function ensureRole(userId: string, role: "client" | "coach") {
+  // Insert role if missing; ignore conflict
+  await supabase.from("user_roles").insert({ user_id: userId, role }).then(() => {}, () => {});
+}
 
 function AuthPage() {
   const { session, loading } = useAuth();
@@ -24,7 +29,9 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) navigate({ to: "/" });
+    if (!loading && session) {
+      ensureRole(session.user.id, "client").then(() => navigate({ to: "/app" }));
+    }
   }, [session, loading, navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
@@ -32,17 +39,19 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Check your email to confirm your account.");
+        if (data.user) await ensureRole(data.user.id, "client");
+        if (data.session) navigate({ to: "/app" });
+        else toast.success("Check your email to confirm your account.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/" });
+        if (data.user) await ensureRole(data.user.id, "client");
+        navigate({ to: "/app" });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -53,36 +62,30 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      toast.error("Google sign-in failed");
-      setBusy(false);
-      return;
-    }
+    sessionStorage.setItem("vitals_signup_role", "client");
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (result.error) { toast.error("Google sign-in failed"); setBusy(false); return; }
     if (result.redirected) return;
-    navigate({ to: "/" });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-primary/10 via-background to-accent/10">
       <Card className="w-full max-w-md p-8">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
-            <Footprints className="h-5 w-5 text-primary-foreground" />
+        <Link to="/" className="flex items-center gap-2 mb-6">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center">
+            <Activity className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">Stride</h1>
-            <p className="text-xs text-muted-foreground">Daily step tracker</p>
+            <h1 className="text-xl font-bold">Vitals</h1>
+            <p className="text-xs text-muted-foreground">Client portal</p>
           </div>
-        </div>
+        </Link>
 
         <h2 className="text-2xl font-semibold mb-1">
-          {mode === "signin" ? "Welcome back" : "Create your account"}
+          {mode === "signin" ? "Welcome back" : "Start your journey"}
         </h2>
         <p className="text-sm text-muted-foreground mb-6">
-          {mode === "signin" ? "Sign in to log your steps." : "Start tracking in seconds."}
+          {mode === "signin" ? "Sign in to your client account." : "Create your client account in seconds."}
         </p>
 
         <Button onClick={handleGoogle} variant="outline" className="w-full mb-4" disabled={busy}>
@@ -110,17 +113,12 @@ function AuthPage() {
 
         <p className="text-sm text-center mt-4 text-muted-foreground">
           {mode === "signin" ? "No account?" : "Have an account?"}{" "}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-            className="text-primary font-medium hover:underline"
-          >
+          <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="text-primary font-medium hover:underline">
             {mode === "signin" ? "Sign up" : "Sign in"}
           </button>
         </p>
-
-        <p className="text-xs text-center mt-6 text-muted-foreground">
-          <Link to="/" className="hover:underline">← Back home</Link>
+        <p className="text-xs text-center mt-4 text-muted-foreground">
+          Are you a coach? <Link to="/coach/auth" className="text-primary hover:underline">Coach sign in</Link>
         </p>
       </Card>
     </div>
