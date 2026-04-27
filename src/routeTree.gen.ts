@@ -9,10 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as CoachRouteImport } from './routes/coach'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CoachIndexRouteImport } from './routes/coach.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as CoachAuthRouteImport } from './routes/coach.auth'
 import { Route as AppProgressRouteImport } from './routes/app.progress'
@@ -21,12 +22,13 @@ import { Route as AppGroceryRouteImport } from './routes/app.grocery'
 import { Route as AppCoachRouteImport } from './routes/app.coach'
 import { Route as AppWorkoutsIndexRouteImport } from './routes/app.workouts.index'
 import { Route as AppRecipesIndexRouteImport } from './routes/app.recipes.index'
+import { Route as CoachClientsIdRouteImport } from './routes/coach.clients.$id'
 import { Route as AppWorkoutsIdRouteImport } from './routes/app.workouts.$id'
 import { Route as AppRecipesIdRouteImport } from './routes/app.recipes.$id'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const CoachRoute = CoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -44,15 +46,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoachIndexRoute = CoachIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CoachRoute,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
 const CoachAuthRoute = CoachAuthRouteImport.update({
-  id: '/coach/auth',
-  path: '/coach/auth',
-  getParentRoute: () => rootRouteImport,
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => CoachRoute,
 } as any)
 const AppProgressRoute = AppProgressRouteImport.update({
   id: '/progress',
@@ -84,6 +91,11 @@ const AppRecipesIndexRoute = AppRecipesIndexRouteImport.update({
   path: '/recipes/',
   getParentRoute: () => AppRoute,
 } as any)
+const CoachClientsIdRoute = CoachClientsIdRouteImport.update({
+  id: '/clients/$id',
+  path: '/clients/$id',
+  getParentRoute: () => CoachRoute,
+} as any)
 const AppWorkoutsIdRoute = AppWorkoutsIdRouteImport.update({
   id: '/workouts/$id',
   path: '/workouts/$id',
@@ -99,30 +111,33 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
-  '/settings': typeof SettingsRoute
+  '/coach': typeof CoachRouteWithChildren
   '/app/coach': typeof AppCoachRoute
   '/app/grocery': typeof AppGroceryRoute
   '/app/meals': typeof AppMealsRoute
   '/app/progress': typeof AppProgressRoute
   '/coach/auth': typeof CoachAuthRoute
   '/app/': typeof AppIndexRoute
+  '/coach/': typeof CoachIndexRoute
   '/app/recipes/$id': typeof AppRecipesIdRoute
   '/app/workouts/$id': typeof AppWorkoutsIdRoute
+  '/coach/clients/$id': typeof CoachClientsIdRoute
   '/app/recipes/': typeof AppRecipesIndexRoute
   '/app/workouts/': typeof AppWorkoutsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/settings': typeof SettingsRoute
   '/app/coach': typeof AppCoachRoute
   '/app/grocery': typeof AppGroceryRoute
   '/app/meals': typeof AppMealsRoute
   '/app/progress': typeof AppProgressRoute
   '/coach/auth': typeof CoachAuthRoute
   '/app': typeof AppIndexRoute
+  '/coach': typeof CoachIndexRoute
   '/app/recipes/$id': typeof AppRecipesIdRoute
   '/app/workouts/$id': typeof AppWorkoutsIdRoute
+  '/coach/clients/$id': typeof CoachClientsIdRoute
   '/app/recipes': typeof AppRecipesIndexRoute
   '/app/workouts': typeof AppWorkoutsIndexRoute
 }
@@ -131,15 +146,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
-  '/settings': typeof SettingsRoute
+  '/coach': typeof CoachRouteWithChildren
   '/app/coach': typeof AppCoachRoute
   '/app/grocery': typeof AppGroceryRoute
   '/app/meals': typeof AppMealsRoute
   '/app/progress': typeof AppProgressRoute
   '/coach/auth': typeof CoachAuthRoute
   '/app/': typeof AppIndexRoute
+  '/coach/': typeof CoachIndexRoute
   '/app/recipes/$id': typeof AppRecipesIdRoute
   '/app/workouts/$id': typeof AppWorkoutsIdRoute
+  '/coach/clients/$id': typeof CoachClientsIdRoute
   '/app/recipes/': typeof AppRecipesIndexRoute
   '/app/workouts/': typeof AppWorkoutsIndexRoute
 }
@@ -149,30 +166,33 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/auth'
-    | '/settings'
+    | '/coach'
     | '/app/coach'
     | '/app/grocery'
     | '/app/meals'
     | '/app/progress'
     | '/coach/auth'
     | '/app/'
+    | '/coach/'
     | '/app/recipes/$id'
     | '/app/workouts/$id'
+    | '/coach/clients/$id'
     | '/app/recipes/'
     | '/app/workouts/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/settings'
     | '/app/coach'
     | '/app/grocery'
     | '/app/meals'
     | '/app/progress'
     | '/coach/auth'
     | '/app'
+    | '/coach'
     | '/app/recipes/$id'
     | '/app/workouts/$id'
+    | '/coach/clients/$id'
     | '/app/recipes'
     | '/app/workouts'
   id:
@@ -180,15 +200,17 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/auth'
-    | '/settings'
+    | '/coach'
     | '/app/coach'
     | '/app/grocery'
     | '/app/meals'
     | '/app/progress'
     | '/coach/auth'
     | '/app/'
+    | '/coach/'
     | '/app/recipes/$id'
     | '/app/workouts/$id'
+    | '/coach/clients/$id'
     | '/app/recipes/'
     | '/app/workouts/'
   fileRoutesById: FileRoutesById
@@ -197,17 +219,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
-  SettingsRoute: typeof SettingsRoute
-  CoachAuthRoute: typeof CoachAuthRoute
+  CoachRoute: typeof CoachRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
+    '/coach': {
+      id: '/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof CoachRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -231,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/coach/': {
+      id: '/coach/'
+      path: '/'
+      fullPath: '/coach/'
+      preLoaderRoute: typeof CoachIndexRouteImport
+      parentRoute: typeof CoachRoute
+    }
     '/app/': {
       id: '/app/'
       path: '/'
@@ -240,10 +268,10 @@ declare module '@tanstack/react-router' {
     }
     '/coach/auth': {
       id: '/coach/auth'
-      path: '/coach/auth'
+      path: '/auth'
       fullPath: '/coach/auth'
       preLoaderRoute: typeof CoachAuthRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof CoachRoute
     }
     '/app/progress': {
       id: '/app/progress'
@@ -286,6 +314,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/recipes/'
       preLoaderRoute: typeof AppRecipesIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/coach/clients/$id': {
+      id: '/coach/clients/$id'
+      path: '/clients/$id'
+      fullPath: '/coach/clients/$id'
+      preLoaderRoute: typeof CoachClientsIdRouteImport
+      parentRoute: typeof CoachRoute
     }
     '/app/workouts/$id': {
       id: '/app/workouts/$id'
@@ -330,13 +365,35 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface CoachRouteChildren {
+  CoachAuthRoute: typeof CoachAuthRoute
+  CoachIndexRoute: typeof CoachIndexRoute
+  CoachClientsIdRoute: typeof CoachClientsIdRoute
+}
+
+const CoachRouteChildren: CoachRouteChildren = {
+  CoachAuthRoute: CoachAuthRoute,
+  CoachIndexRoute: CoachIndexRoute,
+  CoachClientsIdRoute: CoachClientsIdRoute,
+}
+
+const CoachRouteWithChildren = CoachRoute._addFileChildren(CoachRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
-  SettingsRoute: SettingsRoute,
-  CoachAuthRoute: CoachAuthRoute,
+  CoachRoute: CoachRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
