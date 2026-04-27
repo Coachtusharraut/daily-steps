@@ -10,13 +10,13 @@ export const Route = createFileRoute("/app")({
   component: AppShell,
 });
 
-const NAV = [
+const NAV: { to: string; label: string; icon: typeof Home; exact?: boolean }[] = [
   { to: "/app", label: "Home", icon: Home, exact: true },
   { to: "/app/workouts", label: "Workouts", icon: Dumbbell },
   { to: "/app/recipes", label: "Recipes", icon: ChefHat },
   { to: "/app/grocery", label: "Grocery", icon: ShoppingBasket },
   { to: "/app/progress", label: "Progress", icon: TrendingUp },
-] as const;
+];
 
 function AppShell() {
   const { user, loading } = useAuth();
