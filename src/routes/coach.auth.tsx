@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,6 +78,23 @@ function CoachAuthPage() {
         <p className="text-sm text-muted-foreground mb-6">
           {mode === "signin" ? "Manage your clients and assignments." : "You'll get a unique invite code for your clients."}
         </p>
+
+        <Button
+          onClick={async () => {
+            setBusy(true);
+            sessionStorage.setItem("vitals_signup_role", "coach");
+            const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+            if (result.error) { toast.error("Google sign-in failed"); setBusy(false); }
+          }}
+          variant="outline" className="w-full mb-4" disabled={busy}
+        >
+          Continue with Google
+        </Button>
+
+        <div className="relative my-4 text-center text-xs text-muted-foreground">
+          <span className="bg-card px-2 relative z-10">or</span>
+          <div className="absolute inset-0 top-1/2 border-t" />
+        </div>
 
         <form onSubmit={handleEmail} className="space-y-3">
           <div>
