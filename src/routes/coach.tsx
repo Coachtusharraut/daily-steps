@@ -59,6 +59,11 @@ function CoachShell() {
         </div>
       </header>
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pb-12">
+        <nav className="flex gap-2 mb-4 text-sm border-b">
+          <Link to="/coach" className="px-3 py-2 hover:text-primary [&.active]:text-primary [&.active]:border-b-2 [&.active]:border-primary" activeOptions={{ exact: true }}>Clients</Link>
+          <Link to="/coach/workouts" className="px-3 py-2 hover:text-primary [&.active]:text-primary [&.active]:border-b-2 [&.active]:border-primary">Workouts</Link>
+          <Link to="/coach/recipes" className="px-3 py-2 hover:text-primary [&.active]:text-primary [&.active]:border-b-2 [&.active]:border-primary">Recipes</Link>
+        </nav>
         <Outlet />
       </main>
     </div>
