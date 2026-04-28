@@ -135,46 +135,13 @@ function Meals() {
 
       {plan && (
         <>
-          <Card className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold">{plan.title}</h2>
+          <Card className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-sm">Add meal to {plan.title}</h3>
               <Button size="sm" variant="secondary" onClick={() => generateGrocery.mutate()} disabled={generateGrocery.isPending}>
                 <ShoppingBasket className="h-4 w-4 mr-1" /> Generate grocery
               </Button>
             </div>
-
-            <div className="space-y-2 mb-4">
-              {DAYS.map((d, idx) => {
-                const items = (plan.meal_plan_items ?? []).filter((i: any) => i.day_of_week === idx + 1);
-                return (
-                  <div key={d} className="border rounded-xl p-3">
-                    <p className="text-xs font-semibold text-muted-foreground mb-2">{d}</p>
-                    {items.length === 0 ? (
-                      <p className="text-xs text-muted-foreground italic">No meals</p>
-                    ) : (
-                      <ul className="space-y-1">
-                        {items.map((i: any) => (
-                          <li key={i.id} className="flex items-center justify-between text-sm">
-                            <span>
-                              <span className="text-base mr-2">{i.recipes?.image_emoji}</span>
-                              {i.recipes?.title}
-                              <Badge variant="outline" className="ml-2 text-[10px] capitalize">{i.meal_slot}</Badge>
-                            </span>
-                            <button onClick={() => removeItem.mutate(i.id)} className="text-muted-foreground hover:text-destructive">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Card className="p-4 space-y-3">
-            <h3 className="font-semibold text-sm">Add meal</h3>
             <Select value={addRecipe} onValueChange={setAddRecipe}>
               <SelectTrigger><SelectValue placeholder="Pick a recipe" /></SelectTrigger>
               <SelectContent>
@@ -203,6 +170,38 @@ function Meals() {
             <p className="text-xs text-muted-foreground text-center">
               Tip: Open any <Link to="/app/recipes" className="text-primary hover:underline">recipe</Link> to add ingredients directly.
             </p>
+          </Card>
+
+          <Card className="p-4">
+            <h2 className="font-semibold mb-3">Weekly schedule</h2>
+            <div className="space-y-2">
+              {DAYS.map((d, idx) => {
+                const items = (plan.meal_plan_items ?? []).filter((i: any) => i.day_of_week === idx + 1);
+                return (
+                  <div key={d} className="border rounded-xl p-3">
+                    <p className="text-xs font-semibold text-muted-foreground mb-2">{d}</p>
+                    {items.length === 0 ? (
+                      <p className="text-xs text-muted-foreground italic">No meals</p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {items.map((i: any) => (
+                          <li key={i.id} className="flex items-center justify-between text-sm">
+                            <span>
+                              <span className="text-base mr-2">{i.recipes?.image_emoji}</span>
+                              {i.recipes?.title}
+                              <Badge variant="outline" className="ml-2 text-[10px] capitalize">{i.meal_slot}</Badge>
+                            </span>
+                            <button onClick={() => removeItem.mutate(i.id)} className="text-muted-foreground hover:text-destructive">
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </Card>
         </>
       )}
