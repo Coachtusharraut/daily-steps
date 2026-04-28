@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dumbbell, ChefHat, Sparkles, Target, ArrowRight, Smile } from "lucide-react";
+import { Dumbbell, ChefHat, Sparkles, Target, ArrowRight, Smile, ShoppingBasket, Users } from "lucide-react";
 
 export const Route = createFileRoute("/app/")({
   head: () => ({ meta: [{ title: "Home — Vitals" }] }),
@@ -19,6 +19,8 @@ const MOODS = [
   { mood: "tired", emoji: "😴", label: "Tired" },
   { mood: "focused", emoji: "🎯", label: "Focused" },
 ];
+
+const WORKOUT_OPTIONS = ["Yoga", "Dumbbell", "Leg", "Core", "Pranayama", "Mood-based"];
 
 function ClientHome() {
   const { user } = useAuth();
@@ -64,9 +66,18 @@ function ClientHome() {
     },
   });
 
+  const planCounts = (assignments.data ?? []).reduce(
+    (acc, item) => {
+      if (item.type === "workout") acc.workout += 1;
+      else if (item.type === "meal_plan") acc.meal += 1;
+      else if (item.type === "lifestyle") acc.lifestyle += 1;
+      return acc;
+    },
+    { workout: 0, meal: 0, lifestyle: 0 },
+  );
+
   return (
     <div className="space-y-6 pt-2">
-      {/* Coach assignments */}
       <Card className="p-5 bg-gradient-to-br from-primary/10 via-card to-accent/10 border-primary/20">
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-5 w-5 text-primary" />
@@ -94,7 +105,48 @@ function ClientHome() {
         )}
       </Card>
 
-      {/* Mood-based */}
+      <section className="grid sm:grid-cols-3 gap-3">
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Coach connect</p>
+          <p className="text-sm mb-3">Link with your coach and get workout, meal, and lifestyle assignments.</p>
+          <Button asChild variant="outline" size="sm"><Link to="/app/coach"><Users className="h-4 w-4 mr-1" />Open coach panel</Link></Button>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Custom meal plan</p>
+          <p className="text-sm mb-3">Build meals for your week and tweak breakfast/lunch/dinner by day.</p>
+          <Button asChild variant="outline" size="sm"><Link to="/app/meals"><ChefHat className="h-4 w-4 mr-1" />Customize meals</Link></Button>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Auto grocery</p>
+          <p className="text-sm mb-3">Generate your full grocery list from selected recipes in one tap.</p>
+          <Button asChild variant="outline" size="sm"><Link to="/app/grocery"><ShoppingBasket className="h-4 w-4 mr-1" />Open grocery list</Link></Button>
+        </Card>
+      </section>
+
+      <section className="grid sm:grid-cols-3 gap-3">
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Workout plan</p>
+          <p className="text-2xl font-bold">{planCounts.workout}</p>
+          <Button asChild variant="ghost" size="sm" className="px-0">
+            <Link to="/app/workouts">Open workouts</Link>
+          </Button>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Meal plan tasks</p>
+          <p className="text-2xl font-bold">{planCounts.meal}</p>
+          <Button asChild variant="ghost" size="sm" className="px-0">
+            <Link to="/app/meals">Open meals</Link>
+          </Button>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs uppercase text-muted-foreground font-semibold mb-1">Lifestyle tasks</p>
+          <p className="text-2xl font-bold">{planCounts.lifestyle}</p>
+          <Button asChild variant="ghost" size="sm" className="px-0">
+            <Link to="/app/progress">Track progress</Link>
+          </Button>
+        </Card>
+      </section>
+
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold flex items-center gap-2"><Smile className="h-4 w-4" /> How do you feel?</h2>
@@ -112,9 +164,13 @@ function ClientHome() {
             </Link>
           ))}
         </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {WORKOUT_OPTIONS.map((option) => (
+            <Badge key={option} variant="outline">{option}</Badge>
+          ))}
+        </div>
       </section>
 
-      {/* Quick categories */}
       <section className="grid grid-cols-2 gap-3">
         <Link to="/app/workouts" className="rounded-2xl p-5 bg-gradient-to-br from-primary to-orange-400 text-white">
           <Dumbbell className="h-6 w-6 mb-2" />
@@ -128,7 +184,6 @@ function ClientHome() {
         </Link>
       </section>
 
-      {/* Featured workouts */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold">Popular workouts</h2>
@@ -147,7 +202,6 @@ function ClientHome() {
         </div>
       </section>
 
-      {/* Smoothies */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4" /> Quick smoothies</h2>

@@ -39,7 +39,7 @@ function Landing() {
       <main className="max-w-6xl mx-auto px-6 pt-12 pb-24">
         <section className="text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
-            <Sparkles className="h-3.5 w-3.5" /> Your health, fully coached
+            <Sparkles className="h-3.5 w-3.5" /> Full health app, fully coached
           </div>
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight">
             Workouts, meals, and a coach —{" "}
@@ -48,8 +48,7 @@ function Landing() {
             </span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">
-            Browse yoga, strength, pranayama and mood-based workouts. Build meal plans that
-            generate your grocery list automatically. Get assignments from your coach and track your progress.
+            Not just step counting — plan workouts, meals, smoothies, recipes and lifestyle changes in one place. Coaches assign personalized plans and clients track progress with coach visibility.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 justify-center">
             <Button asChild size="lg"><Link to="/auth">Get started as a Client</Link></Button>

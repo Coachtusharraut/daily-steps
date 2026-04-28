@@ -28,6 +28,7 @@ function ClientDetail() {
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [workoutId, setWorkoutId] = useState<string>("");
+  const [mealPlanId, setMealPlanId] = useState<string>("");
   const [dueDate, setDueDate] = useState("");
 
   const profile = useQuery({
@@ -43,7 +44,10 @@ function ClientDetail() {
     queryKey: ["client-assignments", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("assignments").select("*").eq("client_id", id).order("created_at", { ascending: false });
+        .from("assignments")
+        .select("*, workouts(title), meal_plans(title)")
+        .eq("client_id", id)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -80,6 +84,19 @@ function ClientDetail() {
     },
   });
 
+  const mealPlans = useQuery({
+    queryKey: ["client-meal-plans", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("meal_plans")
+        .select("id,title")
+        .eq("user_id", id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
   const create = useMutation({
     mutationFn: async () => {
       if (!title.trim()) throw new Error("Title required");
@@ -88,11 +105,12 @@ function ClientDetail() {
         notes: notes || null, due_date: dueDate || null,
       };
       if (type === "workout" && workoutId) payload.workout_id = workoutId;
+      if (type === "meal_plan" && mealPlanId) payload.meal_plan_id = mealPlanId;
       const { error } = await supabase.from("assignments").insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
-      setTitle(""); setNotes(""); setWorkoutId(""); setDueDate("");
+      setTitle(""); setNotes(""); setWorkoutId(""); setMealPlanId(""); setDueDate("");
       toast.success("Assigned!");
       qc.invalidateQueries({ queryKey: ["client-assignments", id] });
     },
@@ -147,6 +165,29 @@ function ClientDetail() {
           </div>
         )}
 
+        {type === "meal_plan" && (
+          <div>
+            <Label>Pick a client meal plan (optional)</Label>
+            <Select
+              value={mealPlanId}
+              onValueChange={(value) => {
+                setMealPlanId(value);
+                if (!title.trim()) {
+                  const selected = mealPlans.data?.find((p) => p.id === value);
+                  if (selected) setTitle(`Follow meal plan: ${selected.title}`);
+                }
+              }}
+            >
+              <SelectTrigger><SelectValue placeholder="Choose…" /></SelectTrigger>
+              <SelectContent>
+                {mealPlans.data?.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
         <div>
           <Label htmlFor="title">Title</Label>
           <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 30-min yoga every morning" />
@@ -173,7 +214,12 @@ function ClientDetail() {
               <li key={a.id} className="flex justify-between items-center p-3 rounded-xl border">
                 <div>
                   <p className="font-medium text-sm">{a.title}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{a.type.replace("_", " ")}{a.due_date ? ` · ${a.due_date}` : ""}</p>
+                  <p className="text-xs text-muted-foreground capitalize">
+                    {a.type.replace("_", " ")}
+                    {a.workouts?.title ? ` · ${a.workouts.title}` : ""}
+                    {a.meal_plans?.title ? ` · ${a.meal_plans.title}` : ""}
+                    {a.due_date ? ` · ${a.due_date}` : ""}
+                  </p>
                 </div>
                 {a.completed ? <Badge variant="secondary">Done</Badge> : <Badge variant="outline">Pending</Badge>}
               </li>
