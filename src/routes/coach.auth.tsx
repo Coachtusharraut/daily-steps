@@ -15,8 +15,12 @@ export const Route = createFileRoute("/coach/auth")({
   component: CoachAuthPage,
 });
 
-async function ensureRole(userId: string, role: "client" | "coach") {
-  await supabase.from("user_roles").insert({ user_id: userId, role }).then(() => {}, () => {});
+function ensureRoleBg(userId: string, role: "client" | "coach") {
+  // Fire-and-forget; ignore duplicate-key conflicts.
+  supabase.from("user_roles").upsert(
+    { user_id: userId, role },
+    { onConflict: "user_id,role", ignoreDuplicates: true }
+  ).then(() => {}, () => {});
 }
 
 function CoachAuthPage() {
@@ -28,9 +32,9 @@ function CoachAuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) {
-      ensureRole(session.user.id, "coach").then(() => navigate({ to: "/coach" }));
-    }
+    if (loading || !session) return;
+    ensureRoleBg(session.user.id, "coach");
+    navigate({ to: "/coach" });
   }, [session, loading, navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
@@ -43,13 +47,13 @@ function CoachAuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        if (data.user) await ensureRole(data.user.id, "coach");
+        if (data.user) ensureRoleBg(data.user.id, "coach");
         if (data.session) navigate({ to: "/coach" });
         else toast.success("Check your email to confirm your account.");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (data.user) await ensureRole(data.user.id, "coach");
+        if (data.user) ensureRoleBg(data.user.id, "coach");
         navigate({ to: "/coach" });
       }
     } catch (err) {
