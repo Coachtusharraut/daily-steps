@@ -5,7 +5,7 @@ import { useRole, useProfile } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, ShieldCheck, Copy } from "lucide-react";
+import { LogOut, ShieldCheck, Copy, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/coach")({
@@ -52,6 +52,9 @@ function CoachShell() {
               <Copy className="h-3 w-3 mr-1" /> {code}
             </Badge>
           )}
+          <Button variant="ghost" size="icon" asChild>
+            <Link to="/coach/settings"><Settings className="h-5 w-5" /></Link>
+          </Button>
           <Button variant="ghost" size="icon" onClick={signOut}><LogOut className="h-5 w-5" /></Button>
         </div>
       </header>

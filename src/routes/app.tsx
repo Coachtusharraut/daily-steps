@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useRole, useProfile } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Home, Dumbbell, ChefHat, ShoppingBasket, TrendingUp, LogOut, Activity, UserCircle } from "lucide-react";
+import { Home, Dumbbell, ChefHat, ShoppingBasket, TrendingUp, LogOut, Activity, UserCircle, Settings } from "lucide-react";
 
 export const Route = createFileRoute("/app")({
   component: AppShell,
@@ -55,6 +55,9 @@ function AppShell() {
         <div className="flex gap-1">
           <Button variant="ghost" size="icon" asChild>
             <Link to="/app/coach"><UserCircle className="h-5 w-5" /></Link>
+          </Button>
+          <Button variant="ghost" size="icon" asChild>
+            <Link to="/app/settings"><Settings className="h-5 w-5" /></Link>
           </Button>
           <Button variant="ghost" size="icon" onClick={signOut}>
             <LogOut className="h-5 w-5" />
