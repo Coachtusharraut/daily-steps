@@ -37,7 +37,7 @@ function CoachWorkouts() {
     <div className="space-y-5 pt-2">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold flex items-center gap-2"><Dumbbell className="h-5 w-5" /> Workouts</h1>
-        <Button asChild size="sm"><Link to="/coach/workouts/new"><Plus className="h-4 w-4 mr-1" /> New</Link></Button>
+        <Button asChild size="sm"><Link to="/coach/workouts/$id" params={{ id: "new" }}><Plus className="h-4 w-4 mr-1" /> New</Link></Button>
       </div>
 
       <section>
